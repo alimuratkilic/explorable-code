@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <!--
+    EXPLORABLES WORKSHOP: "Shoot from anywhere"
+    The website is three files in the same folder:
+      index.html : the CONTENT (this file)
+      styles.css : the LOOK (colours, layout, phone sizes)
+      script.js  : the BEHAVIOUR (physics, table, charts)
+    No libraries, no build step. Open index.html in a browser and it works.
+  -->
+  <meta charset="utf-8">
+  <!-- STEP 1: the viewport tag makes the page fit phone screens (responsive design starts here) -->
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Shoot from anywhere: interpolation tables</title>
+  <!-- STEP 2: load two fonts from Google Fonts, then our own stylesheet -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;600&family=Barlow+Condensed:wght@700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+
+  <!-- ===== SECTION 1: THE PROBLEM =====
+       A top-down field where you drag the robot, and a side view of the shot. -->
+  <header class="band hero">
+    <div class="wrap">
+      <span class="tag">Explorables workshop · FRC shooting</span>
+      <h1>Shoot from anywhere on the field</h1>
+      <p>Your robot has a flywheel shooter with a fixed hood, so the only thing you control is how fast the wheel spins (its RPM). Right now it's set to the speed that scores from 4 metres. Drag the robot around the field and watch the shot.</p>
+      <div class="lab">
+        <div class="duo">
+          <!-- Each <canvas> is a blank drawing surface; script.js draws on it -->
+          <div class="fig"><canvas id="field" aria-label="Top-down field, drag the robot"></canvas></div>
+          <div class="fig"><canvas id="side1" aria-label="Side view of the shot"></canvas></div>
+        </div>
+        <div class="row">
+          <button class="go" id="shoot1" type="button">Shoot</button>
+          <span class="status" id="status1"></span>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <section class="band">
+    <div class="wrap">
+      <h2>One speed only works at one distance</h2>
+      <p>Closer, and the ball flies over the goal. Further, and it falls short. In a match you shoot from all over the field, so you need a different RPM for every distance.</p>
+      <p>Could you calculate it? In theory, yes: it's projectile motion. In practice air drag, ball squish and wheel slip make the math wrong by just enough to miss. So teams do what engineers do with messy systems: <strong>they measure</strong>.</p>
+    </div>
+  </section>
+
+  <!-- ===== SECTION 2: MEASURE =====
+       Pick a distance, tune the RPM until it scores, save the pair. -->
+  <section class="band">
+    <div class="wrap">
+      <h2>Step 1: Measure a few shots</h2>
+      <p>Put the robot at a known distance, try a speed, see where the ball lands, adjust, repeat until it goes in. Then write down the pair: distance and RPM. Only shots that score can be saved.</p>
+      <div class="lab">
+        <div class="measure">
+          <div class="fig"><canvas id="side2" aria-label="Side view of the practice shot"></canvas></div>
+          <div>
+            <table class="pts">
+              <thead><tr><th>Distance</th><th>RPM</th><th></th></tr></thead>
+              <tbody id="ptsBody"></tbody>
+            </table>
+            <p class="note" id="ptsEmpty">No measurements yet.</p>
+            <div class="row">
+              <button type="button" id="example">Load 3 example points</button>
+              <button type="button" id="clear">Clear table</button>
+            </div>
+          </div>
+        </div>
+        <!-- Sliders: <output> shows the current value next to each one -->
+        <div class="row">
+          <label class="sl">Distance <input type="range" id="d2" min="2.5" max="7" step="0.25" value="3"> <output id="d2o"></output></label>
+          <label class="sl">RPM <input type="range" id="r2" min="2500" max="7000" step="25" value="3000"> <output id="r2o"></output></label>
+        </div>
+        <div class="row">
+          <button class="go" id="shoot2" type="button">Shoot</button>
+          <button type="button" id="save" disabled>Save to table</button>
+          <span class="status" id="status2"></span>
+        </div>
+      </div>
+      <p class="note">Tip: ball lands long? Lower the RPM. Short? Raise it. Halving your step each time finds the answer fast (a binary search).</p>
+    </div>
+  </section>
+
+  <!-- ===== SECTION 3: INTERPOLATE =====
+       The table drawn as a chart; straight lines fill the gaps. -->
+  <section class="band">
+    <div class="wrap">
+      <h2>Step 2: Fill the gaps with straight lines</h2>
+      <p>You can't measure every distance. But if 3 m needs one speed and 4 m needs a bit more, 3.5 m probably needs something in between. Drawing a straight line between two measurements and reading off the middle is <strong>linear interpolation</strong>. Your measurements plus that rule make an <strong>interpolation table</strong>.</p>
+      <div class="lab">
+        <div class="fig tall"><canvas id="chart" aria-label="Chart of RPM against distance"></canvas></div>
+        <div class="row">
+          <label class="sl">Robot distance <input type="range" id="d3" min="2" max="7.5" step="0.05" value="3.6"> <output id="d3o"></output></label>
+          <div class="toggle" role="group" aria-label="Lookup method">
+            <button type="button" data-mode="linear" aria-pressed="true">Linear</button>
+            <button type="button" data-mode="nearest" aria-pressed="false">Nearest point</button>
+          </div>
+          <label class="check"><input type="checkbox" id="truth"> Show the true curve</label>
+        </div>
+        <div class="formula" id="formula"></div>
+      </div>
+      <p>Switch to "Nearest point" and the line becomes stairs: the robot copies the closest measurement. Tick "Show the true curve": the real answer bends, so straight lines are never perfect, but with points close enough the error gets smaller than the goal.</p>
+      <p>Slide below your first point or past your last one: the table doesn't guess, it holds the edge value. Guessing past your data (extrapolating) is how robots miss badly.</p>
+    </div>
+  </section>
+
+  <!-- ===== SECTION 4: TEST =====
+       Shoot from 91 distances with the table and plot every miss. -->
+  <section class="band shade">
+    <div class="wrap">
+      <h2>Step 3: Test it from everywhere</h2>
+      <p>The robot shoots every 5 cm from 2.5 m to 7 m, asking your table for the RPM each time. Each dot shows how far the ball missed; inside the shaded band means it scored. Add points in Step 1 where dots leave the band.</p>
+      <div class="goals" id="goals"></div>
+      <div class="win" id="win" aria-live="polite"></div>
+      <div class="lab">
+        <div class="fig"><canvas id="sweep" aria-label="Miss distance for every test shot"></canvas></div>
+        <div class="row">
+          <button class="go" id="runSweep" type="button">Run the test</button>
+          <span class="status" id="status4"></span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== SECTION 5: ROBOT CODE =====
+       Turns the reader's table into real WPILib Java code. -->
+  <section class="band">
+    <div class="wrap">
+      <h2>Step 4: Put your table on the robot</h2>
+      <p>WPILib, the library FRC robots run on, has this built in: <strong>InterpolatingDoubleTreeMap</strong>. Give it your pairs, ask for any distance, and it does exactly what the chart above does. This code is built from your table.</p>
+      <div class="codehead"><strong>ShooterTable.java</strong><button type="button" id="copy">Copy code</button></div>
+      <pre id="code"></pre>
+      <p class="note">Simulation: 2 in flywheel at 50% efficiency, fixed 60° hood, light air drag, launch height 0.6 m, goal height 2.6 m. A shot scores if it comes down through the goal height within 12 cm of the centre. The numbers are invented to behave like a real shooter.</p>
+    </div>
+  </section>
+
+  <!-- STEP 3: load the JavaScript last, so all the HTML above already exists -->
+  <script src="script.js"></script>
+</body>
+</html>
