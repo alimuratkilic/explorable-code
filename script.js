@@ -294,7 +294,7 @@ $('shoot2').addEventListener('click', () => {
 
 saveBtn.addEventListener('click', () => {
   if (!lastShot || !lastShot.ok) return;
-  if(a2.value!==60){
+  if(+a2.value !== 60){
     setStatus(status2, 'Set the angle back to 60° to save. The table is for 60° only.', false);
     return;
   }
