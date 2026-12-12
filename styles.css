@@ -82,6 +82,9 @@ table.pts button { min-height: 36px; padding: 0 10px; font-size: 14px; }
 .win { font: 700 26px/1.2 "Barlow Condensed", sans-serif; color: var(--blue); min-height: 1.2em; margin: 8px 0; }
 .codehead { display: flex; justify-content: space-between; align-items: center; gap: 10px; margin-bottom: 8px; }
 pre { background: #0e1726; color: #e8eef8; border-radius: 10px; padding: 16px; overflow-x: auto; font: 14px/1.55 ui-monospace, Menlo, Consolas, monospace; margin: 0 0 14px; }
+.quiz { display: grid; gap: 12px; max-width: 480px; }
+.quiz label { display: flex; justify-content: space-between; align-items: center; gap: 12px; font-weight: 600; }
+.quiz input { width: 120px; min-height: 44px; padding: 0 10px; font: 16px Barlow, sans-serif; border: 1px solid var(--line); border-radius: 8px; background: var(--bg); color: var(--ink); }
 
 /* ===== 7. RESPONSIVE =====
    Below 760px wide (phones, small tablets) the two-column layouts become one column. */

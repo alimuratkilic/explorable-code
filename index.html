@@ -55,6 +55,7 @@
     <div class="wrap">
       <h2>Step 1: Measure a few shots</h2>
       <p>Put the robot at a known distance, try a speed, see where the ball lands, adjust, repeat until it goes in. Then write down the pair: distance and RPM. Only shots that score can be saved.</p>
+      <p>Try the angle slider too. A steeper angle needs more RPM for the same distance, so there is more than one way to score. Real robots often store both RPM and angle in their table. Ours keeps it simple and only uses 60°.</p>
       <div class="lab">
         <div class="measure">
           <div class="fig"><canvas id="side2" aria-label="Side view of the practice shot"></canvas></div>
@@ -74,6 +75,7 @@
         <div class="row">
           <label class="sl">Distance <input type="range" id="d2" min="2.5" max="7" step="0.25" value="3"> <output id="d2o"></output></label>
           <label class="sl">RPM <input type="range" id="r2" min="2500" max="7000" step="25" value="3000"> <output id="r2o"></output></label>
+          <label class ="sl">Angle <input type="range" id="a2" min="45" max="75" step="1" value="60"><output id="a2o"></output></label>
         </div>
         <div class="row">
           <button class="go" id="shoot2" type="button">Shoot</button>
@@ -114,17 +116,33 @@
     <div class="wrap">
       <h2>Step 3: Test it from everywhere</h2>
       <p>The robot shoots every 10 cm from 2.5 m to 7 m, asking your table for the RPM each time. Each dot shows how far the ball missed; inside the shaded band means it scored. Add points in Step 1 where dots leave the band.</p>
+      <p>Now tick "Old, worn ball". Worn balls are softer and leave the shooter a little slower. Same table, same robot, but the shots start falling short. That's why teams re-check their table during an event.</p>
       <div class="goals" id="goals"></div>
       <div class="win" id="win" aria-live="polite"></div>
       <div class="lab">
         <div class="fig"><canvas id="sweep" aria-label="Miss distance for every test shot"></canvas></div>
         <div class="row">
           <button class="go" id="runSweep" type="button">Run the test</button>
+          <label class="check"><input type="checkbox" id="oldBall"> Old, worn ball</label>
           <span class="status" id="status4"></span>
         </div>
       </div>
     </div>
   </section>
+
+<section class="band">
+    <div class="wrap">
+        <h2>Quick Quiz</h2>
+        <p>Your table says 3 m needs 3467 RPM and 4 m needs 4007 RPM. The table ends at 7 m with 6375 RPM.</p>
+        <div class="quiz">
+        <label>1. What RPM at 3.5 m? <input type="number" id="q1"></label>
+        <label>2. What RPM at 3.25 m? <input type="number" id="q2"></label>
+        <label>3. What RPM at 8 m? <input type="number" id="q3"></label>
+        <button class="go" id="checkQuiz" type="button">Check answers</button>
+        <p class="status" id="quizResult"></p>
+        </div>
+    </div>
+</section>
 
   <!-- ===== SECTION 5: ROBOT CODE =====
        Turns the reader's table into real WPILib Java code. -->

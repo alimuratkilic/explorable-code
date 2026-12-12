@@ -23,9 +23,10 @@ const PHYS = {
 // simulateShot(rpm, d): fly a ball toward a goal d metres away.
 // Returns "path" (points to draw) and "err": how far past (+) or short (−) of the goal
 // centre the ball was when it came down through goal height (null = never got that high).
-function simulateShot(rpm, d) {
-  const v = rpm * 2 * Math.PI * PHYS.wheelR / 60 * PHYS.eff;  // RPM -> ball speed, m/s
-  let vx = v * Math.cos(PHYS.angle), vy = v * Math.sin(PHYS.angle);
+function simulateShot(rpm, d,angleDeg=60,eff=PHYS.eff) {
+  const v = rpm * 2 * Math.PI * PHYS.wheelR / 60 * eff;
+  const ang = angleDeg *Math.PI / 180; // RPM -> ball speed, m/s
+  let vx = v * Math.cos(ang), vy = v * Math.sin(ang);
   let x = 0, y = PHYS.h0, err = null;
   const dt = 0.002, path = [[x, y]];
   for (let i = 0; i < 4000; i++) {
@@ -264,15 +265,16 @@ watch(side1, () => updateHero(false));
 /* ==============================================================
    STEP 1: MEASURE AND SAVE
    ============================================================== */
-const d2 = $('d2'), r2 = $('r2'), side2 = $('side2'), saveBtn = $('save'), status2 = $('status2');
+const d2 = $('d2'), r2 = $('r2'), a2 = $('a2'), side2 = $('side2'), saveBtn = $('save'), status2 = $('status2');
 let lastShot = null;  // the last shot, so "Save" knows whether it scored
 
 function showInputs() {
   $('d2o').textContent = (+d2.value).toFixed(2) + ' m';
   $('r2o').textContent = r2.value + ' RPM';
+  $('a2o').textContent = a2.value + '°';
 }
 // Moving a slider makes the last result out of date
-[d2, r2].forEach(input => input.addEventListener('input', () => {
+[d2, r2,a2].forEach(input => input.addEventListener('input', () => {
   showInputs();
   lastShot = null;
   saveBtn.disabled = true;
@@ -281,7 +283,7 @@ function showInputs() {
 }));
 
 $('shoot2').addEventListener('click', () => {
-  const d = +d2.value, rpm = +r2.value, shot = simulateShot(rpm, d), r = describe(shot.err);
+  const d = +d2.value, rpm = +r2.value, shot = simulateShot(rpm, d,a2.value), r = describe(shot.err);
   status2.textContent = '';
   animateShot(side2, d, shot, () => {
     setStatus(status2, r.text, r.ok);
@@ -292,6 +294,10 @@ $('shoot2').addEventListener('click', () => {
 
 saveBtn.addEventListener('click', () => {
   if (!lastShot || !lastShot.ok) return;
+  if(a2.value!==60){
+    setStatus(status2, 'Set the angle back to 60° to save. The table is for 60° only.', false);
+    return;
+  }
   table = table.filter(p => p[0] !== lastShot.d);  // one RPM per distance
   table.push([lastShot.d, lastShot.rpm]);
   table.sort((a, b) => a[0] - b[0]);               // keep it sorted by distance
@@ -406,9 +412,10 @@ let results = [];  // [distance, err] for each test shot
 function runSweep() {
   results = [];
   if (table.length) {
+    const eff = $('oldBall').checked ? 0.48 : PHYS.eff; // worn ball = a bit slower
     for (let i = 0; i <= 90; i++) {
       const d = 2.5 + i * 0.05;
-      results.push([d, simulateShot(lookup(d).rpm, d).err]);
+      results.push([d, simulateShot(lookup(d).rpm, d, 60, eff).err]);
     }
   }
   drawSweep();
@@ -453,6 +460,7 @@ function checkGoals() {
   $('win').textContent = done.every(Boolean) ? 'Your robot can now score from anywhere between 2.5 and 7 metres.' : '';
 }
 $('runSweep').addEventListener('click', runSweep);
+$('oldBall').addEventListener('change', runSweep);
 watch(sweep, drawSweep);
 
 /* ==============================================================
@@ -508,3 +516,17 @@ tableChanged();
 matchMedia('(prefers-color-scheme: dark)').addEventListener('change', () => {
   drawField(); updateHero(false); drawChart(); drawSweep();
 });
+
+const answers = { q1: 3737, q2: 3602, q3: 6375 };
+
+$('checkQuiz').addEventListener('click', () => {
+  let right = 0;
+  for (const id in answers) {
+    const box = $(id);
+    const ok = Math.abs(+box.value - answers[id]) <= 10; // small rounding is ok
+    box.style.borderColor = ok ? 'var(--blue)' : 'var(--red)';
+    if (ok) right++;
+  }
+  if (right === 3) setStatus($('quizResult'), 'All 3 right! You can do interpolation by hand now.', true);
+  else $('quizResult').textContent = ''
+  ;});
