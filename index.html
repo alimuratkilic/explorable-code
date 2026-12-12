@@ -12,7 +12,7 @@
   <meta charset="utf-8">
   <!-- STEP 1: the viewport tag makes the page fit phone screens (responsive design starts here) -->
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Shoot from anywhere: interpolation tables</title>
+  <title>How to Interpolate Shooting Data</title>
   <!-- STEP 2: load two fonts from Google Fonts, then our own stylesheet -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;600&family=Barlow+Condensed:wght@700&display=swap" rel="stylesheet">
@@ -24,7 +24,7 @@
        A top-down field where you drag the robot, and a side view of the shot. -->
   <header class="band hero">
     <div class="wrap">
-      <span class="tag">Explorables workshop · FRC shooting</span>
+      <span class="tag">Interpolating Double Tree Map</span>
       <h1>Shoot from anywhere on the field</h1>
       <p>Your robot has a flywheel shooter with a fixed hood, so the only thing you control is how fast the wheel spins (its RPM). Right now it's set to the speed that scores from 4 metres. Drag the robot around the field and watch the shot.</p>
       <div class="lab">
@@ -34,7 +34,7 @@
           <div class="fig"><canvas id="side1" aria-label="Side view of the shot"></canvas></div>
         </div>
         <div class="row">
-          <button class="go" id="shoot1" type="button">Shoot</button>
+          <button class="go" id="shoot1" type="button">Shoot it!</button>
           <span class="status" id="status1"></span>
         </div>
       </div>
@@ -43,8 +43,8 @@
 
   <section class="band">
     <div class="wrap">
-      <h2>One speed only works at one distance</h2>
-      <p>Closer, and the ball flies over the goal. Further, and it falls short. In a match you shoot from all over the field, so you need a different RPM for every distance.</p>
+      <h2>Usually one speed only works at one distance</h2>
+      <p>Closer, and the ball flies over the goal. Further, and it falls short. In a match you shoot from all over the field, so you need a different RPM for almost every distance.</p>
       <p>Could you calculate it? In theory, yes: it's projectile motion. In practice air drag, ball squish and wheel slip make the math wrong by just enough to miss. So teams do what engineers do with messy systems: <strong>they measure</strong>.</p>
     </div>
   </section>
@@ -94,7 +94,7 @@
       <div class="lab">
         <div class="fig tall"><canvas id="chart" aria-label="Chart of RPM against distance"></canvas></div>
         <div class="row">
-          <label class="sl">Robot distance <input type="range" id="d3" min="2" max="7.5" step="0.05" value="3.6"> <output id="d3o"></output></label>
+          <label class="sl">Robot distance <input type="range" id="d3" min="2" max="7.5" step="0.1" value="3.6"> <output id="d3o"></output></label>
           <div class="toggle" role="group" aria-label="Lookup method">
             <button type="button" data-mode="linear" aria-pressed="true">Linear</button>
             <button type="button" data-mode="nearest" aria-pressed="false">Nearest point</button>
@@ -113,7 +113,7 @@
   <section class="band shade">
     <div class="wrap">
       <h2>Step 3: Test it from everywhere</h2>
-      <p>The robot shoots every 5 cm from 2.5 m to 7 m, asking your table for the RPM each time. Each dot shows how far the ball missed; inside the shaded band means it scored. Add points in Step 1 where dots leave the band.</p>
+      <p>The robot shoots every 10 cm from 2.5 m to 7 m, asking your table for the RPM each time. Each dot shows how far the ball missed; inside the shaded band means it scored. Add points in Step 1 where dots leave the band.</p>
       <div class="goals" id="goals"></div>
       <div class="win" id="win" aria-live="polite"></div>
       <div class="lab">
