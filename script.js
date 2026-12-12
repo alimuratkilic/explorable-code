@@ -523,10 +523,12 @@ $('checkQuiz').addEventListener('click', () => {
   let right = 0;
   for (const id in answers) {
     const box = $(id);
-    const ok = Math.abs(+box.value - answers[id]) <= 10; // small rounding is ok
+    const ok = id === 'q3' ? +box.value === answers[id] : Math.abs(+box.value - answers[id]) <= 10;
     box.style.borderColor = ok ? 'var(--blue)' : 'var(--red)';
     if (ok) right++;
   }
+  const q3ok = +$('q3').value === answers.q3;
+  $('q3hint').textContent = q3ok ? '' : 'Easy to miss, but as you saw in the chart above, any distance past the last point in the table always uses the last value.';
   if (right === 3) setStatus($('quizResult'), 'All 3 right! You can do interpolation by hand now.', true);
-  else $('quizResult').textContent = ''
-  ;});
+  else $('quizResult').textContent = '';
+});
